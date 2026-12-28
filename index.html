@@ -37,7 +37,7 @@ html,body{margin:0;background:var(--bg)}
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
 /* No text selection or long-press menus; typing in the search box still works */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input[type=search]{-webkit-user-select:text;user-select:text}
+input{-webkit-user-select:text;user-select:text}
 body{color:var(--ink);font-family:"Nunito",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s ease,color .3s ease}
 button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
@@ -51,7 +51,7 @@ button,input{font:inherit;color:inherit}
 .clay{background:var(--card);border-radius:28px;box-shadow:9px 9px 20px var(--sh-dark),-7px -7px 18px var(--sh-light),inset 3px 3px 8px var(--hi),inset -4px -4px 10px rgba(0,0,0,.18)}
 .inset{background:var(--bg);border-radius:22px;box-shadow:inset 5px 5px 11px var(--sh-dark),inset -5px -5px 11px var(--sh-light)}
 .btn{border:0;border-radius:999px;padding:14px 22px;background:var(--card);font-weight:800;cursor:pointer;box-shadow:5px 5px 12px var(--sh-dark),-5px -5px 12px var(--sh-light),inset 2px 2px 5px var(--hi);transition:transform .15s ease,box-shadow .15s ease}
-.btn:active,.icon-btn:active,.tile-link:active,.row-link:active{transform:scale(.97);box-shadow:inset 4px 4px 9px var(--sh-dark),inset -4px -4px 9px var(--sh-light)}
+.btn:active,.icon-btn:active,.row-link:active{transform:scale(.97);box-shadow:inset 4px 4px 9px var(--sh-dark),inset -4px -4px 9px var(--sh-light)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.done{background:var(--mint);color:var(--mint-ink)}
 .btn.small{padding:10px 16px;font-size:14px}
@@ -86,41 +86,56 @@ button,input{font:inherit;color:inherit}
 <main class="main">
 
 <style>
+/* Home fits one screen: sizes follow the height of the phone, and renderHome() lists only as many surahs as there is room for.
+   On a screen too short even for that (a phone held sideways), it scrolls. */
+#view-home{--g:12px;--pad:14px;--row:48px;--btn:48px;flex:1 0 auto;gap:var(--g)}
+.main:has(>#view-home:not([hidden])){padding-bottom:calc(94px + max(12px,env(safe-area-inset-bottom)))}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tile{border-radius:24px;padding:15px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.tile{border-radius:20px;padding:calc(var(--pad) - 4px) 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .tile.mint{background:var(--mint);color:var(--mint-ink)}
 .tile.peach{background:var(--peach);color:var(--peach-ink)}
 .tile.lilac{background:var(--lilac);color:var(--lilac-ink)}
-.num{font-size:27px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.num{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .lbl{font-size:11px;font-weight:800;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
-.week{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
-.week-head{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--muted)}
+.week{padding:var(--pad) 18px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+.week-head{display:flex;justify-content:space-between;font-size:13px;line-height:1.2;font-weight:700;color:var(--muted)}
 .dots{display:flex;justify-content:space-between;gap:5px}
-.dot{width:100%;max-width:20px;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 2px 2px 5px var(--sh-dark),inset -2px -2px 5px var(--sh-light)}
+.dot{width:100%;max-width:18px;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 2px 2px 5px var(--sh-dark),inset -2px -2px 5px var(--sh-light)}
 .dot.on{background:var(--mint-ink);box-shadow:2px 2px 5px var(--sh-dark)}
-.dot.now{outline:2px solid var(--accent);outline-offset:3px}
-.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 4px -6px}
-.sec-h h2{margin:0;font-size:17px;font-weight:800}
-.sec-h span{font-size:13px;color:var(--muted);font-weight:700}
-.today{padding:22px 20px 20px;display:flex;flex-direction:column;gap:16px}
-.actions{display:flex;align-items:center;justify-content:center;gap:12px}
-.actions .mark{flex:1;max-width:240px;padding-inline:12px}
-.seg{display:flex;align-items:center;gap:14px;padding:12px 14px}
-.seg .badge{background:var(--card)}
-.today #target{margin:-8px 0 -4px;font-size:14px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:4px}
-.bar{height:12px;border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;min-width:12px;border-radius:999px;background:var(--mint-ink)}
+.dot.now{outline:2px solid var(--accent);outline-offset:2px}
+.today{padding:var(--pad) 16px;display:flex;flex-direction:column;gap:var(--g);flex:1 0 auto}
+.today-h{display:flex;align-items:center;gap:8px}
+.today-h>div{flex:1;min-width:0;text-align:center}
+.today-h h2{margin:0;font-size:17px;line-height:1.25;font-weight:800}
+.today-h span{font-size:13px;line-height:1.3;color:var(--muted);font-weight:700}
+.today-h .round{width:44px;height:44px;font-size:24px}
+.today-h .round:disabled{opacity:.4}
+#todayBody{flex:1 0 auto;justify-content:center;gap:8px}
+#todayBody .pending{text-align:center;font-size:13px;line-height:1.3}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions .btn{min-height:var(--btn);padding:0 8px}
+.seg{flex:1 0 auto;max-height:96px;display:flex;align-items:center;gap:12px;min-height:var(--row);padding:4px 14px 4px 8px;border-radius:18px}
+.seg .badge{background:var(--card);width:36px;height:36px;border-radius:12px;font-size:14px}
+.seg .row-main b{line-height:1.25}.seg .row-main small{margin-top:0;line-height:1.3}
+.seg .row-ar{line-height:36px}
+.today .link-btn{padding:0 6px;min-height:28px;margin:-4px 0;font-size:14px}
+.today #target{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:4px}
+.bar{height:10px;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;min-width:10px;border-radius:999px;background:var(--mint-ink)}
 .link-btn{background:none;border:0;color:var(--accent);font-weight:800;font-size:15px;cursor:pointer;padding:6px;align-self:center}
-.continue{display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;width:100%;text-align:left;cursor:pointer}
-.continue .badge{flex:none}
-.continue b{display:block;font-size:16px}
-.continue small{color:var(--muted);font-weight:700;font-size:13px}
-.continue .go{margin-left:auto;color:var(--accent);font-size:26px;font-weight:800}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tile-link{border:0;cursor:pointer;padding:18px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:14px;transition:transform .15s ease}
-.tile-link .ico{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:var(--accent)}
-.tile-link .ico svg{width:26px;height:26px}
-.tile-link small{color:var(--muted);font-weight:700;font-size:12px;margin-top:-4px}
+.continue{display:flex;align-items:center;gap:12px;padding:calc(var(--pad) - 6px) 16px;border:0;border-radius:22px;width:100%;text-align:left;cursor:pointer}
+.continue .badge{flex:none;width:38px;height:38px;border-radius:13px}
+.continue b{display:block;font-size:15px;line-height:1.25}
+.continue small{color:var(--muted);font-weight:700;font-size:13px;line-height:1.3}
+.continue .go{margin-left:auto;color:var(--accent);font-size:26px;line-height:1;font-weight:800}
+@media (min-height:760px){
+  #view-home{--g:16px;--pad:18px;--row:60px;--btn:54px}
+  .num{font-size:28px}.seg .badge{width:44px;height:44px;border-radius:15px}
+}
+/* fitHome() raises data-tight step by step while the page is still taller than the screen */
+#view-home:is([data-tight="1"],[data-tight="2"],[data-tight="3"]){--g:9px;--pad:11px;--row:44px;--btn:44px}
+#view-home:is([data-tight="2"],[data-tight="3"]) .week{display:none}
+#view-home[data-tight="3"] :is(#target,.bar){display:none}
 </style>
 <section class="view" id="view-home">
   <div class="stats" aria-label="Progress">
@@ -134,27 +149,23 @@ button,input{font:inherit;color:inherit}
     <div class="dots" id="dots" role="img" aria-label="Reading history for the last 14 days"></div>
   </div>
 
-  <div class="sec-h"><h2>Today's reading</h2><span id="todayRef"></span></div>
-  <article class="clay today" aria-live="polite">
+  <article class="clay today">
+    <div class="today-h">
+      <button class="btn round" id="prev" aria-label="Previous reading">&lsaquo;</button>
+      <div aria-live="polite"><h2 id="todayTitle">Today's reading</h2><span id="todayRef"></span></div>
+      <button class="btn round" id="next" aria-label="Next reading">&rsaquo;</button>
+    </div>
     <div class="list" id="todayBody"></div>
     <div class="bar inset" role="img" id="bar"><i id="barFill"></i></div>
     <button class="link-btn" id="target" aria-label="Change daily target"></button>
-    <button class="btn primary full" id="openToday">Start reading</button>
-    <div class="actions">
-      <button class="btn round" id="prev" aria-label="Previous reading">&lsaquo;</button>
-      <button class="btn mark" data-mark>Mark today as read</button>
-      <button class="btn round" id="next" aria-label="Next reading">&rsaquo;</button>
-    </div>
     <button class="link-btn" id="todayBtn" hidden>Back to today's pages</button>
+    <div class="actions">
+      <button class="btn primary" id="openToday">Start reading</button>
+      <button class="btn mark" data-mark="short">Mark as read</button>
+    </div>
   </article>
 
   <button class="clay continue" id="continueBtn" hidden></button>
-
-  <div class="quick">
-    <button class="clay tile-link" data-go="chapters"><span class="ico inset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg></span>Chapters<small>114 surahs</small></button>
-    <button class="clay tile-link" data-go="bookmarks"><span class="ico inset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>Bookmarks<small id="bmCount">0 saved</small></button>
-    <button class="clay tile-link" data-go="favourites"><span class="ico inset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-8-4.7-8-11A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6.3-8 11-8 11z"/></svg></span>Favourites<small id="favCount">0 saved</small></button>
-  </div>
 </section>
 
 <style>
@@ -274,6 +285,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .toggle{-webkit-appearance:none;appearance:none;position:relative;width:58px;height:32px;border-radius:999px;cursor:pointer;margin:0;background:var(--bg);box-shadow:inset 3px 3px 6px var(--sh-dark),inset -3px -3px 6px var(--sh-light)}
 .toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .2s ease,background .2s ease}
 .toggle:checked::after{transform:translateX(26px);background:var(--accent)}
+.field{height:46px;border:0;border-radius:15px;padding:0 12px;font-size:16px;font-weight:800;background:var(--card);color:var(--ink);box-shadow:3px 3px 7px var(--sh-dark),-3px -3px 7px var(--sh-light)}
+input.field{width:78px;text-align:center;font-variant-numeric:tabular-nums}
+select.field{flex:1;min-width:0;width:0;text-overflow:ellipsis}
+.jump .srow{flex-wrap:nowrap}
+#jumpGo:disabled{opacity:.45}
 </style>
 <div class="backdrop" id="sheet" hidden>
   <section class="clay sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -283,6 +299,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
         <span class="step"><button class="btn" id="less" aria-label="Fewer pages a day">−</button><output id="perOut" aria-live="polite"></output><button class="btn" id="more" aria-label="More pages a day">+</button></span></div>
       <p class="muted" id="goalNote"></p>
     </div>
+    <form class="goal jump inset" id="jump" novalidate>
+      <label class="srow"><span>Jump to page</span><input class="field" id="jumpPage" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Page, 1 to 604"></label>
+      <p class="muted">or find the page by verse</p>
+      <div class="srow"><select class="field" id="jumpSurah" aria-label="Surah"></select><input class="field" id="jumpAyah" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Verse"></div>
+      <p class="muted" id="jumpNote" aria-live="polite"></p>
+      <button class="btn primary full" id="jumpGo"></button>
+    </form>
     <label class="srow"><span class="ml" lang="ml">മലയാളം</span><input type="range" id="mlSize" min="14" max="30" step="1" aria-label="Malayalam font size"><output id="mlOut"></output></label>
     <label class="srow"><span>Arabic</span><input type="range" id="arSize" min="22" max="52" step="2" aria-label="Arabic font size"><output id="arOut"></output></label>
     <label class="srow"><span>Night mode</span><input type="checkbox" class="toggle" id="nightToggle"></label>
@@ -311,7 +334,7 @@ document.addEventListener("dblclick", e => e.preventDefault());
 let lastTouch = 0;
 document.addEventListener("touchend", e => {
   const now = Date.now();
-  if (now - lastTouch < 350 && e.cancelable && !e.target.closest("button,a,input,label,summary")) e.preventDefault();
+  if (now - lastTouch < 350 && e.cancelable && !e.target.closest("button,a,input,select,label,summary")) e.preventDefault();
   lastTouch = now;
 }, { passive:false });
 document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive:false });
@@ -495,19 +518,15 @@ function renderHome(){
 
   const pages = reading(), end = pages[pages.length-1].no;
   $("todayRef").textContent = pagesLabel(pages) + " of " + PAGES.length;
-  const segs = segments(pages), shown = segs.length > 4 ? segs.slice(0, 3) : segs;
-  $("todayBody").innerHTML = shown.map(g => `<div class="inset seg">
-      <span class="badge">${g.su.no}</span>
-      <span class="row-main"><b>${esc(g.su.en)}</b><small>${g.from === g.to ? "Verse " + g.from : "Verses " + g.from + "–" + g.to}</small></span>
-      <span class="row-ar" lang="ar">${g.su.ar}</span>
-    </div>`).join("") + (shown.length < segs.length ? `<p class="pending" style="text-align:center">and ${segs.length - shown.length} more surahs</p>` : "");
+  const segs = segments(pages);
   $("target").textContent = pageCount(plan.per) + " a day · " + daysLeft() + " to finish";
   $("barFill").style.width = (end / PAGES.length * 100) + "%";
   $("bar").setAttribute("aria-label", "Page " + end + " of " + PAGES.length);
   $("openToday").textContent = place && place.d === pages[0].no && place.r !== pages[0].refs[0] ? "Continue reading" : "Start reading";
-  $("prev").disabled = pages[0].no === 1; $("prev").style.opacity = $("prev").disabled ? .4 : 1;
+  $("prev").disabled = pages[0].no === 1;
   renderMark();
-  $("todayBtn").hidden = offset === 0;
+  $("todayBtn").hidden = offset === 0; $("target").hidden = offset !== 0;
+  $("todayTitle").textContent = offset === 0 ? "Today's reading" : offset > 0 ? "Coming up" : "Earlier reading";
 
   const cb = $("continueBtn");
   if (last && SURAHS[last.s-1]) {
@@ -516,14 +535,36 @@ function renderHome(){
     cb.innerHTML = `<span class="badge inset">${ls.no}</span><span><b>Continue ${esc(ls.en)}</b><small>Verse ${last.a} of ${ls.n}</small></span><span class="go">&rsaquo;</span>`;
   } else cb.hidden = true;
 
-  $("bmCount").textContent = bookmarks.length + " saved";
-  $("favCount").textContent = favs.length + " saved";
+  fitHome(segs);
 }
+/* Make home fit without scrolling: list up to four surahs and drop to two, then tighten the spacing,
+   then list one surah, then hide the 14-day card, and last the progress bar and target link */
+let homeSegs = [];
+function fitHome(segs){
+  homeSegs = segs;
+  const draw = n => {
+    const more = segs.length - n;
+    $("todayBody").innerHTML = segs.slice(0, n).map(g => `<div class="inset seg">
+      <span class="badge">${g.su.no}</span>
+      <span class="row-main"><b>${esc(g.su.en)}</b><small>${g.from === g.to ? "Verse " + g.from : "Verses " + g.from + "–" + g.to}</small></span>
+      <span class="row-ar" lang="ar">${g.su.ar}</span>
+    </div>`).join("") + (more ? `<p class="pending">and ${more} more surah${more > 1 ? "s" : ""}</p>` : "");
+  };
+  const most = Math.min(4, segs.length), two = Math.min(2, most);
+  const tries = [];
+  for (let n = most; n >= two; n--) tries.push([n, 0]);
+  tries.push([two, 1], [1, 1], [two, 2], [1, 2], [1, 3]);
+  for (const [n, tight] of tries) {
+    $("view-home").dataset.tight = tight; draw(n);
+    if (scroller.scrollHeight <= scroller.clientHeight) break;
+  }
+}
+new ResizeObserver(() => { if (!$("view-home").hidden && homeSegs.length) fitHome(homeSegs); }).observe(scroller);
 
 function renderMark(){
   const done = read.has(dateKey(today));
   document.querySelectorAll("[data-mark]").forEach(b => {
-    b.textContent = done ? "Done for today ✓" : "Mark today as read";
+    b.textContent = b.dataset.mark ? (done ? "Done ✓" : "Mark as read") : done ? "Done for today ✓" : "Mark today as read";
     b.classList.toggle("done", done);
     b.setAttribute("aria-pressed", done);
   });
@@ -681,8 +722,6 @@ function toggleSaved(kind, r){
   const view = location.hash.slice(1);
   if (view === "bookmarks" && kind === "bm") renderSaved("bm");
   if (view === "favourites" && kind === "fav") renderSaved("fav");
-  $("bmCount").textContent = bookmarks.length + " saved";
-  $("favCount").textContent = favs.length + " saved";
 }
 function openRef(r){ const [s, a] = r.split(":"); go("surah-" + s + "-" + a); }
 
@@ -747,7 +786,43 @@ function setPerDay(n){
 $("less").addEventListener("click", () => setPerDay(plan.per - 1));
 $("more").addEventListener("click", () => setPerDay(plan.per + 1));
 $("target").addEventListener("click", () => openSheet());
-function openSheet(){ renderGoal(); $("sheet").hidden = false; $("closeSheet").focus({ preventScroll:true }); $("sheet").firstElementChild.scrollTop = 0; }
+/* Move the plan to a page, for readers who have already read part of the Quran elsewhere.
+   The page and the surah + verse fields follow each other. */
+let jumpTo = null;    // {page, r: verse to open at}, or null while the fields don't name a real page
+$("jumpSurah").innerHTML = SURAHS.map(s => `<option value="${s.no}">${s.no}. ${esc(s.en)}</option>`).join("");
+const whole = id => /^\d+$/.test($(id).value.trim()) ? +$(id).value : 0;
+function setJump(page, r, problem){
+  jumpTo = page ? { page, r } : null;
+  $("jumpNote").textContent = problem || "Page " + page + ": " + segments([{ refs: PAGE_REFS[page-1] }]).map(g => g.su.en + " " + g.from + (g.to > g.from ? "–" + g.to : "")).join(", ");
+  $("jumpGo").disabled = !page;
+  $("jumpGo").textContent = page ? "Start from page " + page : "Start from this page";
+}
+function jumpByPage(){
+  const p = whole("jumpPage");
+  if (p < 1 || p > PAGES.length) return setJump(0, null, "Enter a page from 1 to " + PAGES.length + ".");
+  const r = PAGE_REFS[p-1][0], [s, a] = r.split(":");
+  $("jumpSurah").value = s; $("jumpAyah").value = a;
+  setJump(p, r);
+}
+function jumpByVerse(){
+  const su = SURAHS[$("jumpSurah").value - 1], a = whole("jumpAyah");
+  if (a < 1 || a > su.n) { $("jumpPage").value = ""; return setJump(0, null, su.en + " has verses 1 to " + su.n + "."); }
+  const r = su.no + ":" + a, p = PAGE_REFS.findIndex(refs => refs.includes(r)) + 1;
+  $("jumpPage").value = p;
+  setJump(p, r);
+}
+$("jumpPage").addEventListener("input", jumpByPage);
+$("jumpAyah").addEventListener("input", jumpByVerse);
+$("jumpSurah").addEventListener("change", () => { $("jumpAyah").value = 1; jumpByVerse(); });
+$("jump").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!jumpTo) return;
+  plan.next = jumpTo.page - 1; plan.done = null; savePlan();    // days already ticked keep counting
+  place = { d: jumpTo.page, r: jumpTo.r }; save(K.place, place);
+  offset = 0; document.activeElement.blur(); closeSheet();
+  location.hash === "#home" || !location.hash ? route() : go("home");
+});
+function openSheet(){ renderGoal(); $("jumpPage").value = reading()[0].no; jumpByPage(); $("sheet").hidden = false; $("closeSheet").focus({ preventScroll:true }); $("sheet").firstElementChild.scrollTop = 0; }
 function closeSheet(){ $("sheet").hidden = true; $("openSettings").focus(); }
 $("openSettings").addEventListener("click", openSheet);
 $("closeSheet").addEventListener("click", closeSheet);
