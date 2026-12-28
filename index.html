@@ -29,8 +29,9 @@
   --mint:#18302A;--mint-ink:#9ED4BF;--peach:#2E221D;--peach-ink:#E3BFAC;--lilac:#221F33;--lilac-ink:#C4B8EC;
   --sh-dark:#040406;--sh-light:#1D1D29;--hi:rgba(255,255,255,.04);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* touch-action:pan-y lets a finger scroll but never pinch or double-tap zoom */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg)}
 /* The page itself never moves: only .main scrolls, between a still header and tab bar */
 html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
@@ -52,7 +53,7 @@ button,input{font:inherit;color:inherit}
 .btn{border:0;border-radius:999px;padding:14px 22px;background:var(--card);font-weight:800;cursor:pointer;box-shadow:5px 5px 12px var(--sh-dark),-5px -5px 12px var(--sh-light),inset 2px 2px 5px var(--hi);transition:transform .15s ease,box-shadow .15s ease}
 .btn:active,.icon-btn:active,.tile-link:active,.row-link:active{transform:scale(.97);box-shadow:inset 4px 4px 9px var(--sh-dark),inset -4px -4px 9px var(--sh-light)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.done{background:var(--mint);color:var(--mint-ink);cursor:default}
+.btn.done{background:var(--mint);color:var(--mint-ink)}
 .btn.small{padding:10px 16px;font-size:14px}
 .btn.full{width:100%}
 .round{width:56px;height:56px;padding:0;border-radius:50%;font-size:26px;line-height:1;display:grid;place-items:center;flex:none}
@@ -291,11 +292,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <script>
 /* ---------- STOP PINCH / DOUBLE-TAP ZOOM ---------- */
 ["gesturestart","gesturechange","gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive:false }));
-document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive:false });
+["touchstart","touchmove"].forEach(t => document.addEventListener(t, e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive:false }));
+document.addEventListener("dblclick", e => e.preventDefault());
+/* Second tap of a double tap, except on controls, where quick taps must still count */
 let lastTouch = 0;
 document.addEventListener("touchend", e => {
   const now = Date.now();
-  if (now - lastTouch < 300 && !e.target.closest("input")) e.preventDefault();
+  if (now - lastTouch < 350 && e.cancelable && !e.target.closest("button,a,input,label,summary")) e.preventDefault();
   lastTouch = now;
 }, { passive:false });
 document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive:false });
@@ -475,7 +478,7 @@ function renderMark(){
   document.querySelectorAll("[data-mark]").forEach(b => {
     b.textContent = done ? "Done for today ✓" : "Mark today as read";
     b.classList.toggle("done", done);
-    b.disabled = done;
+    b.setAttribute("aria-pressed", done);
   });
 }
 
@@ -652,7 +655,10 @@ $("next").addEventListener("click", () => { offset++; renderHome(); });
 $("todayBtn").addEventListener("click", () => { offset = 0; renderHome(); });
 $("openToday").addEventListener("click", () => go("today"));
 document.querySelectorAll("[data-mark]").forEach(b => b.addEventListener("click", () => {
-  read.add(dateKey(today)); save(K.read, [...read]);
+  const k = dateKey(today);
+  if (!read.delete(k)) read.add(k);   // a second tap takes the tick back
+  save(K.read, [...read]);
+  if (read.size < base) { base = read.size; save(K.base, base); }
   if ($("view-home").hidden) renderMark(); else renderHome();
 }));
 $("continueBtn").addEventListener("click", () => last && go("surah-" + last.s + "-" + last.a));
