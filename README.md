@@ -1,6 +1,6 @@
 # Daily Tafseer
 
-A minimal web app for reading the Quran in Malayalam every day: two pages of the Madinah mushaf a day, 604 pages in 302 reading days.
+A minimal web app for reading the Quran in Malayalam every day: choose how many pages of the 604-page Madinah mushaf to read each day, from 1 to 20 (2 to start with).
 
 - Arabic text and Malayalam translation on every verse
 - Tap **ത** on a verse to open its detailed tafseer

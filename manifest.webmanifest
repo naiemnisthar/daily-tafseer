@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Daily Tafseer",
   "short_name": "Tafseer",
-  "description": "Two pages of the Quran a day, with Malayalam translation and tafseer.",
+  "description": "Read the Quran daily at your own pace, with Malayalam translation and tafseer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

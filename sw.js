@@ -1,6 +1,6 @@
 /* Offline support.
    Raise SHELL when fonts or icons change, and DATA when any file in data/ changes. */
-const SHELL = "tafseer-shell-2";
+const SHELL = "tafseer-shell-3";
 const DATA = "tafseer-data-1";
 const SHELL_FILES = ["./", "manifest.webmanifest", "fonts/fonts.css",
   "fonts/amiri-quran-arabic-400-normal.woff2", "fonts/amiri-arabic-400-normal.woff2",
