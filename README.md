@@ -1,0 +1,37 @@
+# Daily Tafseer
+
+A minimal web app for reading the Quran in Malayalam every day: two pages of the Madinah mushaf a day, 604 pages in 302 reading days.
+
+- Arabic text and Malayalam translation on every verse
+- Tap **ത** on a verse to open its detailed tafseer
+- Streak, 14-day history, bookmarks and favourites, saved in the browser on your device
+- Night mode and adjustable text sizes
+
+## Run it
+
+It is a static site with no build step. Serve the folder and open the address it prints:
+
+```sh
+python3 -m http.server
+```
+
+Opening `index.html` directly as a file won't load the verses.
+
+## Files
+
+- `index.html`: the whole app
+- `data/1.json` to `data/114.json`: one file per surah, one record per verse. `a` is the verse number, `ar` the Arabic, `ml` the translation, `fn` the translators' notes (where there are any) and `tf` the tafseer.
+
+## Sources
+
+| Text | Source | Version |
+|---|---|---|
+| Tafseer | Malayalam translation of *Al-Mukhtasar in Interpreting the Noble Quran*, [QuranEnc.com](https://quranenc.com/en/browse/malayalam_mokhtasar), via [tafsir_api](https://github.com/spa5k/tafsir_api) | 1.0.0 |
+| Translation and notes | Abdul Hamid Haidar Al-Madani and Kunhi Muhammad, [QuranEnc.com](https://quranenc.com/en/browse/malayalam_kunhi) | 1.0.3 |
+| Arabic | Uthmani text, [QuranEnc.com](https://quranenc.com), via [quran-json](https://github.com/risan/quran-json) | 3.1.2 |
+
+Page boundaries are from [quran-meta](https://github.com/quran-center/quran-meta).
+
+QuranEnc asks anyone republishing its texts to leave them unchanged, credit QuranEnc.com, state the version, report any notes on the translation to them, keep to the latest version and show no inappropriate advertisements beside them.
+
+In the Arabic, three older font codes for open tanwin are written with the standard Unicode characters for the same marks, and one stray space in 2:72 was removed. The wording is unchanged.
