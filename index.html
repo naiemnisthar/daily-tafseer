@@ -31,8 +31,13 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;min-height:100%;background:var(--bg)}
-body{color:var(--ink);font-family:"Nunito",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s ease,color .3s ease;overscroll-behavior-y:none}
+html,body{margin:0;background:var(--bg)}
+/* The page itself never moves: only .main scrolls, between a still header and tab bar */
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+/* No text selection or long-press menus; typing in the search box still works */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input[type=search]{-webkit-user-select:text;user-select:text}
+body{color:var(--ink);font-family:"Nunito",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s ease,color .3s ease}
 button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .ml{font-family:"Noto Sans Malayalam","Nunito",sans-serif}
@@ -55,12 +60,14 @@ button,input{font:inherit;color:inherit}
 .icon-btn svg{width:22px;height:22px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(14px,env(safe-area-inset-top)) 16px 12px}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;touch-action:none;background:var(--bg);padding:max(14px,env(safe-area-inset-top)) 16px 12px}
 .top-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .title{flex:1;min-width:0}
 .title h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title p{margin:2px 0 0;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.main{max-width:520px;margin:0 auto;padding:8px 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.main>.view{flex:none}
+.main::-webkit-scrollbar{display:none}
+.main{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;padding:var(--top,82px) max(16px,calc(50% - 244px)) calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
 .view{display:flex;flex-direction:column;gap:18px}
 </style>
 <header class="top">
@@ -184,7 +191,7 @@ button,input{font:inherit;color:inherit}
 .surah-head .ar{font-family:"Amiri",serif;font-size:40px;line-height:1.4;color:var(--accent)}
 .surah-head small{color:var(--muted);font-weight:700}
 .bism{font-family:"Amiri Quran","Amiri",serif;font-size:26px;direction:rtl;margin-top:4px}
-.vcard{padding:18px 18px 18px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:96px}
+.vcard{padding:18px 18px 18px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(var(--top,82px) + 6px)}
 .vcard.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent),9px 9px 20px var(--sh-dark)}}
 .vhead{display:flex;align-items:center;gap:8px}
@@ -231,7 +238,7 @@ button,input{font:inherit;color:inherit}
 </main>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.tabs{position:absolute;touch-action:none;left:0;right:0;bottom:0;z-index:6;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .tabs-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-radius:26px}
 .tab{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:18px;color:var(--muted);font-weight:800;font-size:12px}
 .tab svg{width:23px;height:23px}
@@ -247,8 +254,8 @@ button,input{font:inherit;color:inherit}
 </nav>
 
 <style>
-.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:end center;padding:16px;z-index:10}
-.sheet{width:100%;max-width:460px;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;max-height:90vh;overflow:auto}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;grid-template-rows:minmax(0,1fr);place-items:end center;padding:16px;z-index:10;touch-action:pan-y}
+.sheet{width:100%;max-width:460px;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;max-height:100%;overflow:auto;overscroll-behavior:none}
 .sheet h2{margin:0;font-size:20px;font-weight:800}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
 .srow output{min-width:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800}
@@ -327,6 +334,11 @@ const FAILED = '<p class="pending">Couldn’t load the text. Check your connecti
 
 /* ---------- STORAGE ---------- */
 const $ = id => document.getElementById(id);
+const scroller = document.querySelector(".main"), topBar = document.querySelector(".top");
+/* The content starts just below the header, whatever its height on this phone */
+new ResizeObserver(() => document.documentElement.style.setProperty("--top", topBar.offsetHeight + 8 + "px")).observe(topBar, { box: "border-box" });
+/* iPhone keyboards can push the page up; put it back when they close */
+addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 60));
 const K = { read:"tafseer.days", prefs:"tafseer.prefs", bm:"tafseer.bookmarks", fav:"tafseer.favourites", last:"tafseer.last", base:"tafseer.planBase", place:"tafseer.todayPlace" };
 function load(k, f){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch(e){ return f; } }
 function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -390,7 +402,7 @@ function toggleTafseer(btn, r){
   if (!part) return;
   part.hidden = !on;
   const top = part.getBoundingClientRect().top;
-  if (on && top > innerHeight - 260) scrollBy({ top: top - innerHeight / 3, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  if (on && top > innerHeight - 260) scroller.scrollBy({ top: top - innerHeight / 3, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
 
 /* Verse body: Arabic, translation, tafseer (folded), then the translators' notes (folded) */
@@ -487,7 +499,7 @@ function renderToday(){
     const el = r && r !== pages[0].refs[0] && $("v-" + r.replace(":", "-"));
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block:"start" }));
   };
-  window.scrollTo(0, 0);
+  scroller.scrollTo(0, 0);
   if (need.every(n => cache[n])) return draw();
   box.innerHTML = `<div class="clay vcard">${LOADING}</div>`;
   const still = () => !$("view-today").hidden && planDay() === day;
@@ -544,7 +556,7 @@ function renderSurah(n, a){
   $("prevSurah").style.opacity = n === 1 ? .4 : 1; $("nextSurah").style.opacity = n === 114 ? .4 : 1;
   if (cache[n]) return drawVerses(n, a);
   $("verses").innerHTML = `<div class="clay vcard">${LOADING}</div>`;
-  window.scrollTo(0, 0);
+  scroller.scrollTo(0, 0);
   const still = () => currentSurah === n && !$("view-surah").hidden;
   loadSurah(n).then(() => still() && drawVerses(n, a), () => { if (still()) $("verses").innerHTML = `<div class="clay vcard">${FAILED}</div>`; });
 }
@@ -554,7 +566,7 @@ function drawVerses(n, a){
   setLast(n, a || 1);
   requestAnimationFrame(() => {
     if (a > 1) { const el = $("v-" + n + "-" + a); if (el) { el.scrollIntoView({ block:"start" }); el.classList.add("flash"); } }
-    else window.scrollTo(0, 0);
+    else scroller.scrollTo(0, 0);
   });
 }
 function setLast(s, a){ last = { s, a }; save(K.last, last); }
@@ -588,13 +600,13 @@ function route(){
   if (view === "chapters") renderChapters();
   if (view === "bookmarks") renderSaved("bm");
   if (view === "favourites") renderSaved("fav");
-  window.scrollTo(0, 0);
+  scroller.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
 
 /* Track the verse at the top of the screen as "last read" */
 let ticking = false;
-addEventListener("scroll", () => {
+scroller.addEventListener("scroll", () => {
   const inToday = !$("view-today").hidden;
   if (ticking || ($("view-surah").hidden && !inToday)) return;
   ticking = true;
@@ -603,7 +615,7 @@ addEventListener("scroll", () => {
     const cards = $(inToday ? "todayVerses" : "verses").querySelectorAll(".vcard");
     for (const c of cards) {
       if (!c.dataset.ref) break;
-      if (c.getBoundingClientRect().bottom > 110) {
+      if (c.getBoundingClientRect().bottom > scroller.offsetTop + topBar.offsetHeight + 14) {
         if (inToday) { place = { d: planDay(), r: c.dataset.ref }; save(K.place, place); break; } setLast(currentSurah, +c.dataset.ref.split(":")[1]); break; }
     }
   });
@@ -673,7 +685,7 @@ $("showAr").addEventListener("change", e => setPref("showAr", e.target.checked, 
 $("showTr").addEventListener("change", e => setPref("showTr", e.target.checked, true));
 $("showTf").addEventListener("change", e => { openTf.clear(); setPref("showTf", e.target.checked, true); });
 
-function openSheet(){ $("sheet").hidden = false; $("closeSheet").focus(); }
+function openSheet(){ $("sheet").hidden = false; $("closeSheet").focus({ preventScroll:true }); $("sheet").firstElementChild.scrollTop = 0; }
 function closeSheet(){ $("sheet").hidden = true; $("openSettings").focus(); }
 $("openSettings").addEventListener("click", openSheet);
 $("closeSheet").addEventListener("click", closeSheet);
