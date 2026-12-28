@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Daily Tafseer",
+  "short_name": "Tafseer",
+  "description": "Two pages of the Quran a day, with Malayalam translation and tafseer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#222339",
+  "theme_color": "#222339",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
